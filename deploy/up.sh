@@ -250,6 +250,30 @@ UNIT
 systemctl --user daemon-reload
 systemctl --user enable -q --now 1-hive-backup.timer
 
+log "daily off-machine record copies with vm2 (deploy/offsite.sh: proto-hive's record here, 1-hive's there; no keys)"
+cat > "$HOME/.config/systemd/user/1-hive-offsite.service" <<UNIT
+[Unit]
+Description=1-hive off-machine record copies with vm2 (deploy/offsite.sh)
+After=1-hive-backup.service
+
+[Service]
+Type=oneshot
+ExecStart=$DEPLOY_DIR/offsite.sh
+UNIT
+cat > "$HOME/.config/systemd/user/1-hive-offsite.timer" <<UNIT
+[Unit]
+Description=Daily 1-hive off-machine record copies
+
+[Timer]
+OnCalendar=*-*-* 05:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl --user daemon-reload
+systemctl --user enable -q --now 1-hive-offsite.timer
+
 log "watchdog timer (Telegram when something is down)"
 cat > "$HOME/.config/systemd/user/1-hive-watchdog.service" <<UNIT
 [Unit]
