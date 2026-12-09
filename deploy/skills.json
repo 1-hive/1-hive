@@ -16,14 +16,14 @@
       "pin": {
         "version": 1,
         "repository": "hive-runtime",
-        "commit_oid": "sha1:4c094b7b739b117a8b62605b7c3ec71252abd6b3",
+        "commit_oid": "sha1:5dc9a5125a9c0c96680c83e82ab6201be24b6815",
         "path": "skills/hive-worker",
         "kind": "tree",
-        "object_oid": "sha1:56d1d75f3a2dc2baa54d137674dc3f22031c576e",
-        "content_digest": "sha256:02903a18152bb68095cbcb778a488d8b7a886918f57bea20c4d1557a031eb1dd"
+        "object_oid": "sha1:dd08d5248298164efd3ec081b68772b61f304e79",
+        "content_digest": "sha256:6866b7a82208b034ddf01bf76aafe9d6f027a5a848fe570906d8861dc70a422a"
       },
-      "registered_at": "2026-12-09T08:12:04Z",
-      "expires_at": "2027-03-09T08:12:04Z",
+      "registered_at": "2026-12-09T08:59:12Z",
+      "expires_at": "2027-03-09T08:59:12Z",
       "roles": [
         "reviewer",
         "worker"
