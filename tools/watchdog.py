@@ -7,8 +7,8 @@ Run every two minutes by the `1-hive-watchdog` timer (deploy/up.sh). Checks the 
 databases (Postgres containers), the gateway's health, and that every 1-hive service is active
 and no 1-hive timer job failed. Since 2026-12-09 also: the Telegram bridge's and the Floor's heartbeat
 files (hive-bridge v0.5.61+: a loop that stopped, a step failing again and again, an overdue digest),
-the newest backup's age, and that the proto-hive's own watchdog on vm2 (proto-hive deploy/watchdog.py)
-has run lately: nothing else would notice vm2, or its watchdog, going silent. A problem must show on two checks in a row before it is
+and the newest backup's age. It watches 1-hive only: the proto-hive has its own watchdog, and the two hives
+don't watch each other. A problem must show on two checks in a row before it is
 reported, so a restart in progress isn't an alert. Only changes are sent: what broke, and
 "all clear" once nothing is wrong. It messages Telegram's API directly (hive-bridge's telegram-say.py),
 so it works while the Telegram bridge is down. Touches nothing on the record.
@@ -40,11 +40,6 @@ HEARTBEATS = {   # name -> file (hive-bridge README, "Liveness"); a file that do
 HEARTBEAT_STALE_MIN, STEP_FAILS, DIGEST_LATE_HOURS = 10, 10, 3
 BACKUPS = Path.home() / ".local" / "share" / "1-hive" / "backups"
 BACKUP_MAX_HOURS = 30
-# vm2's watchdog writes its last run here; reading it over SSH is the cross-host check
-VM2 = os.environ.get("PROTO_HIVE_SSH", "root@202.181.159.71")
-VM2_KEY = Path(os.environ.get("PROTO_HIVE_SSH_KEY", Path.home() / ".ssh" / "proto-hive-review"))
-VM2_STATE = "/var/lib/hive/watchdog/state.json"
-VM2_STALE_MIN = 15
 
 
 def ts(v) -> float | None:
@@ -92,32 +87,6 @@ def backups(now: float) -> list[str]:
     return []
 
 
-def vm2(now: float) -> list[str]:
-    if not VM2_KEY.exists():
-        return []
-    r = None
-    for _ in range(3):   # vm2's sshd drops some new connections under load
-        try:
-            r = subprocess.run(["ssh", "-i", str(VM2_KEY), "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", VM2,
-                                f"cat {VM2_STATE}"], capture_output=True, text=True, timeout=45)
-        except subprocess.TimeoutExpired:
-            r = None
-            continue
-        if r.returncode != 255:
-            break
-    if r is None or r.returncode == 255:
-        return ["vm2 (proto-hive) can't be reached over SSH"]
-    try:
-        at = ts(json.loads(r.stdout).get("at"))
-    except ValueError:
-        at = None
-    if r.returncode != 0 or at is None:
-        return []   # its watchdog hasn't been installed yet (proto-hive deploy/up.sh)
-    if now - at > VM2_STALE_MIN * 60:
-        return [f"the proto-hive's watchdog on vm2 hasn't run for {ago(now - at)} (hive-watchdog.timer)"]
-    return []
-
-
 def run(*cmd: str) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, timeout=60)
 
@@ -144,7 +113,7 @@ def problems() -> list[str]:
         if not ok:
             found.append("the record gateway is running but its health check fails")
     now = time.time()
-    for check in (heartbeats, backups, vm2):
+    for check in (heartbeats, backups):
         try:
             found += check(now)
         except Exception as e:  # one broken check must not hide the others
