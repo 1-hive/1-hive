@@ -31,7 +31,7 @@ SERVICES = [
     "1-hive-gateway", "1-hive-supervisor", "1-hive-dispatcher", "1-hive-cos", "1-hive-telegram",
     "1-hive-floor", "1-hive-agent-ports",
 ]
-JOBS = ["1-hive-backup", "1-hive-sweeper", "1-hive-offsite"]  # oneshots: only "failed" is a problem
+JOBS = ["1-hive-backup", "1-hive-sweeper"]  # oneshots: only "failed" is a problem
 BRIDGE_DIR = Path.home() / ".local" / "share" / "1-hive" / "hive-bridge"
 HEARTBEATS = {   # name -> file (hive-bridge README, "Liveness"); a file that doesn't exist yet is skipped
     "the Telegram bridge": Path(os.environ.get("WATCH_BRIDGE_HEARTBEAT", "~/work/1hive/.telegram/heartbeat.json")).expanduser(),

@@ -250,29 +250,12 @@ UNIT
 systemctl --user daemon-reload
 systemctl --user enable -q --now 1-hive-backup.timer
 
-log "daily off-machine record copies with vm2 (deploy/offsite.sh: proto-hive's record here, 1-hive's there; no keys)"
-cat > "$HOME/.config/systemd/user/1-hive-offsite.service" <<UNIT
-[Unit]
-Description=1-hive off-machine record copies with vm2 (deploy/offsite.sh)
-After=1-hive-backup.service
-
-[Service]
-Type=oneshot
-ExecStart=$DEPLOY_DIR/offsite.sh
-UNIT
-cat > "$HOME/.config/systemd/user/1-hive-offsite.timer" <<UNIT
-[Unit]
-Description=Daily 1-hive off-machine record copies
-
-[Timer]
-OnCalendar=*-*-* 05:00
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-UNIT
-systemctl --user daemon-reload
-systemctl --user enable -q --now 1-hive-offsite.timer
+# The hives are independent: backups stay on this host (the 2026-12-09 offsite swap with vm2 is gone)
+if [ -e "$HOME/.config/systemd/user/1-hive-offsite.timer" ]; then
+  systemctl --user disable -q --now 1-hive-offsite.timer || true
+  rm -f "$HOME/.config/systemd/user/1-hive-offsite.timer" "$HOME/.config/systemd/user/1-hive-offsite.service"
+  systemctl --user daemon-reload
+fi
 
 log "watchdog timer (Telegram when something is down)"
 cat > "$HOME/.config/systemd/user/1-hive-watchdog.service" <<UNIT
