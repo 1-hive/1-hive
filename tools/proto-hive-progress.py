@@ -57,11 +57,14 @@ def main():
             t["verdict"] = e["data"].get("verdict")
         elif e["type"] == "task.closed":
             t["closed"] = e["recorded_at"][:10]
+        elif e["type"] == "task.cancelled":
+            t["cancelled"] = True
 
     done = sorted((t for t in tasks.values() if "closed" in t), key=lambda t: t["closed"])
-    open_ = [(tid, t) for tid, t in tasks.items() if "closed" not in t and "title" in t]
+    open_ = [(tid, t) for tid, t in tasks.items() if "closed" not in t and "cancelled" not in t and "title" in t]
+    cancelled = sum(1 for t in tasks.values() if "cancelled" in t and "closed" not in t)
 
-    print(f"{len(done)} tasks closed after an independent review; {len(open_)} open. "
+    print(f"{len(done)} tasks closed after an independent review; {len(open_)} open, {cancelled} cancelled. "
           f"Record position {events[-1]['position']} ({events[-1]['recorded_at'][:16]}Z).\n")
     print("| Closed | Project | Task | Bot | Reviews | Code |")
     print("|---|---|---|---|---|---|")
