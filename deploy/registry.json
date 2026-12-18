@@ -51,6 +51,16 @@
     "refs/heads/*"
    ],
    "local_path": "~/repos/mtg-colosseum.git"
+  },
+  "hive-atoms": {
+   "fetch_urls": [
+    "file:///home/omegahive/repos/hive-atoms.git"
+   ],
+   "object_format": "sha1",
+   "allowed_ref_patterns": [
+    "refs/heads/*"
+   ],
+   "local_path": "~/repos/hive-atoms.git"
   }
  }
 }
